@@ -1,6 +1,6 @@
 #lang info
 (define collection "fifo")
-(define deps '("base"))
+(define deps '("base" "scribble-lib"))
 (define build-deps '("scribble-lib" "racket-doc" "rackunit-lib"))
 (define scribblings '(("scribblings/fifo.scrbl" ())))
 (define pkg-desc "A simple FIFO queue made from a mutable list")
