@@ -6,4 +6,4 @@
 (define pkg-desc "A simple FIFO queue made from a mutable list")
 (define version "0.1")
 (define pkg-authors '(parasaurolophus))
-(define license '(MIT))
+(define license 'MIT)
