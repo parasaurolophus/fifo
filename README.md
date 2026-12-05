@@ -8,22 +8,43 @@ wrapped in a two-element vector.
 [While marginally useful, the primary purpose of this package is as a platform
 for learning Racket's packaging and documentation features.]
 
-## Installation
+## Development
 
-1. Install [Racket]
-2. Clone this repository and run unit tests:
+1. [Install Racket](https://download.racket-lang.org/)
+2. Clone this repository:
    ```
    git clone https://github.com/parasaurolophus/fifo.git
+   ```
+3. Change to `fifo` direcctory:
+   ```
    cd fifo
+   ```
+4. Run unit tests:
+   ```
    raco test main.rkt
    ```
-3. Install package and view the package documentation:
+5. Install package:
    ```
    raco install
+   ```
+6. View docs:
+   ```
    raco docs fifo
+   ```
+7. Update package after making local changes:
+   ```
+   raco setup fifo
    ```
 
 ## Usage
+
+For a production install:
+
+```
+raco pkg install https://github.com/parasaurolophus/fifo.git
+```
+
+Then create the following in _DrRacket_ or _VS Code_:
 
 ```scheme
 #lang racket/base
