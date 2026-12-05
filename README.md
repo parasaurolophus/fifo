@@ -142,15 +142,11 @@ consistency for the outcome of mathematical calculations, even for cases like
 division by zero. This is not entirely irrational (pun intended). After all,
 given that:
 
-$$
-\lim_{x \to \infty} \left( \frac r x \right) = 0
-$$
+$\lim\limits_{x \to \infty} \left( \frac r x \right) = 0$
 
 then its algebraic inverse must also be true:
 
-$$
-\lim_{x \to 0} \left( \frac r x \right) = \infty 
-$$
+$\lim\limits_{x \to 0} \left( \frac r x \right) = \infty $
 
 and, assuming the standard rules of sign agreement, $\frac r {+\infty}$ should
 be -0 and $\frac r {+0}$ should be -∞ where $r$ is negative. Such reasoning does
