@@ -2,34 +2,11 @@
 
 (module fifo racket/base
 
-  ; To install (from within the package directory):
-  ;
-  ;     $ raco pkg install
-  ;
-  ; To install (once uploaded to pkgs.racket-lang.org):
-  ;
-  ;     $ raco pkg install <<name>>
-  ;
-  ; To uninstall:
-  ;
-  ;     $ raco pkg remove <<name>>
-  ;
-  ; To view documentation:
-  ;
-  ;     $ raco docs <<name>>
-  ;
-  ; For your convenience, we have included LICENSE-MIT and LICENSE-APACHE files. If you would prefer
-  ; to use a different license, replace those files with the desired license.
-  ;
-  ; Some users like to add a `private/` directory, place auxiliary files there, and require them in
-  ; `main.rkt`.
-  ;
-  ; See the current version of the racket style guide here:
-  ; http://docs.racket-lang.org/style/index.html
-
   (require racket/contract
            scribble/srcdoc
-           (for-doc racket/base scribble/manual))
+           (for-doc racket/base
+                    racket/contract/base
+                    scribble/manual))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -58,7 +35,8 @@
 
   (provide (proc-doc/names
              fifo-pop! (vector? . -> . any) (fifo)
-             ("Remove and return the next element from " (racket fifo) " or " (racket void))))
+             ("Remove and return the next element from " (racket fifo) " or " (racket "#<void>")
+              "if " (racket fifo) " is empty.")))
 
   (define (fifo-pop! fifo)
     (define head (vector-ref fifo 0))
@@ -87,13 +65,13 @@
        (vector-set! fifo 1 entry)]))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-  ; The @defproc for make-fifo is in scribblings/fifo.scrbl as a work around for the bugs in proc-doc
-  ; in regards to rest parameters.
+  ; The @defproc for make-fifo is in scribblings/fifo.scrbl as a work around for the defects in
+  ; proc-doc/names in regards to rest parameters.
 
   (provide make-fifo)
 
   ;   (provide (proc-doc/names
-  ;              make-fifo (-> any/c ... vector?) (elements)
+  ;              make-fifo (->* () () #:rest (listof any/c) vector?) (elements)
   ;              ("Return a new FIFO initially containing the given " (racket elements))))
 
   (define/contract (make-fifo . elements)
@@ -113,9 +91,11 @@
       (check-= (fifo-pop! fifo) 1 0)
       (check-= (fifo-pop! fifo) 2 0)
       (check-= (fifo-length fifo) 0 0)
-      (fifo-push! fifo 42)
-      (check-= (fifo-length fifo) 1 0)
-      (check-= (fifo-pop! fifo) 42 0)
+      (fifo-push! fifo (void))
+      (fifo-push! fifo 'a)
+      (check-= (fifo-length fifo) 2 0)
+      (check-eq? (fifo-pop! fifo) (void))
+      (check-eq? (fifo-pop! fifo) 'a)
       (check-= (fifo-length fifo) 0 0)
       (check-eq? (fifo-pop! fifo) (void))))
 
