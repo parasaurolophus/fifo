@@ -2,27 +2,19 @@
 
 (module fifo racket/base
 
-  (require racket/contract
-           scribble/srcdoc
-           (for-doc racket/base
-                    racket/contract/base
-                    scribble/manual))
+  (provide fifo-empty?
+           fifo-length
+           fifo-pop!
+           fifo-push!
+           make-fifo)
 
-  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-  (provide (proc-doc/names
-             fifo-empty? (vector? . -> . boolean?) (fifo)
-             ("Return " (racket #t) " if and only if " (racket fifo) " contains any elements, "
-              (racket #f) " otherwise.")))
-
+  ; Return #t if the given FIFO contains elements, #f otherwise.
   (define (fifo-empty? fifo)
     (null? (vector-ref fifo 0)))
 
-  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-  (provide (proc-doc/names
-             fifo-length (vector? . -> . number?) (fifo)
-             ("Return the number of elements in " (racket fifo) ".")))
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
   (define (fifo-length fifo)
     (let loop ((ml (vector-ref fifo 0))
@@ -31,12 +23,7 @@
           (loop (mcdr ml) (+ count 1))
           count)))
 
-  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-  (provide (proc-doc/names
-             fifo-pop! (vector? . -> . any) (fifo)
-             ("Remove and return the next element from " (racket fifo) " or " (racket "#<void>")
-              "if " (racket fifo) " is empty.")))
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
   (define (fifo-pop! fifo)
     (define head (vector-ref fifo 0))
@@ -47,11 +34,7 @@
         (vector-set! fifo 1 '()))
       element))
 
-  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-  (provide (proc-doc/names
-             fifo-push! (vector? any/c . -> . void?) (fifo element)
-             ("Add " (racket element) " to the end of " (racket fifo) ".")))
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
   (define (fifo-push! fifo element)
     (define tail (vector-ref fifo 1))
@@ -64,21 +47,12 @@
        (vector-set! fifo 0 entry)
        (vector-set! fifo 1 entry)]))
 
-  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-  ; The @defproc for make-fifo is in scribblings/fifo.scrbl as a work around for the defects in
-  ; proc-doc/names in regards to rest parameters.
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-  (provide make-fifo)
-
-  ;   (provide (proc-doc/names
-  ;              make-fifo (->* () () #:rest (listof any/c) vector?) (elements)
-  ;              ("Return a new FIFO initially containing the given " (racket elements))))
-
-  (define/contract (make-fifo . elements)
-    (any/c ... . -> . vector?)
-    (define fifo (vector '() '()))
-    (for-each (lambda (element) (fifo-push! fifo element)) elements)
-    fifo)
+  (define (make-fifo . elements)
+    (let ((fifo (vector '() '())))
+      (for-each (lambda (element) (fifo-push! fifo element)) elements)
+      fifo))
 
   (module+ test
 
